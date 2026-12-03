@@ -1,14 +1,8 @@
 
-import requests
-from bs4 import BeautifulSoup
-import time
-from getpass import getpass
+import os
 
-# 輸入 Telegram 機器人 Token
-token = getpass("請輸入你的 Bot Token：")
-
-# 輸入 Telegram Chat ID
-chat_id = input("請輸入你的 Chat ID：")
+token = os.environ["BOT_TOKEN"]
+chat_id = os.environ["CHAT_ID"]
 
 # 要查詢的股票代號
 stock = ["1101", "2330"]
