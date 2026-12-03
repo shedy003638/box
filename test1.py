@@ -1,8 +1,10 @@
 
+
 import os
 
-token = os.environ["TELEGRAM_BOT_TOKEN"]
-chat_id = os.environ["TELEGRAM_CHAT_ID"]
+token = os.environ["BOT_TOKEN"]
+chat_id = os.environ["CHAT_ID"]
+  
 
 # 要查詢的股票代號
 stock = ["1101", "2330"]
