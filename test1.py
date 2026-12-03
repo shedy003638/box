@@ -1,51 +1,74 @@
-	# 先導入後面會用到的套件
-import requests # 請求工具
-from bs4 import BeautifulSoup # 解析工具
-import time # 用來暫停程式
- 
-# 要爬的股票
-stock = ["1101","2330"]
-	for i in range(len(stock)): # 迴圈依序爬股價
 
-	    # 現在處理的股票
+import requests
+from bs4 import BeautifulSoup
+import time
+from getpass import getpass
 
-	    stockid = stock[i]
+# 輸入 Telegram 機器人 Token
+token = getpass("請輸入你的 Bot Token：")
 
-	    # 網址塞入股票編號
+# 輸入 Telegram Chat ID
+chat_id = input("請輸入你的 Chat ID：")
 
-	    url = "https://tw.stock.yahoo.com/quote/"+stockid+".TW"
+# 要查詢的股票代號
+stock = ["1101", "2330"]
 
-	    # 發送請求
+# 設定瀏覽器標頭
+headers = {"User-Agent": "Mozilla/5.0"}
 
-	    r = requests.get(url)
+# 依序查詢股票
+for stockid in stock:
 
-	    # 解析回應的 HTML
+    try:
+        # Yahoo 股市網址
+        url = f"https://tw.stock.yahoo.com/quote/{stockid}.TW"
 
-	    soup = BeautifulSoup(r.text, 'html.parser')
+        # 發送請求
+        r = requests.get(url, headers=headers, timeout=15)
+        r.raise_for_status()
 
-	    # 定位股價
+        # 解析 HTML
+        soup = BeautifulSoup(r.text, "html.parser")
 
-	    price = soup.find('span',class_=["Fz(32px) Fw(b) Lh(1) Mend(16px) D(f) Ai(c) C($c-trend-down)","Fz(32px) Fw(b) Lh(1) Mend(16px) D(f) Ai(c)","Fz(32px) Fw(b) Lh(1) Mend(16px) D(f) Ai(c) C($c-trend-up)"]).getText()
-     	    # 回報的訊息 (可自訂)
+        # 尋找股價
+        price_tag = soup.find(
+            "span",
+            class_=lambda c: c and "Fz(32px)" in c
+        )
 
-	    message = "股票 "+stockid+" 即時股價為 "+price
+        if price_tag:
+            price = price_tag.get_text(strip=True)
 
-	    # 用 telegram bot 回報股價
+            message = f"股票 {stockid} 最新股價為 {price} 元"
 
-	    # bot token
+        else:
+            message = f"股票 {stockid} 無法取得股價"
 
-	    token = "輸入你的 bot token"
+        # 顯示查詢結果
+        print(message)
 
-	    # 使用者 id
+        # Telegram 傳送訊息
+        telegram_url = f"https://api.telegram.org/bot{token}/sendMessage"
 
-	    chat_id="輸入你的 telegram id"
+        result = requests.post(
+            telegram_url,
+            data={
+                "chat_id": chat_id,
+                "text": message
+            },
+            timeout=15
+        )
 
-	    # bot 送訊息
+        if result.json().get("ok"):
+            print("Telegram 傳送成功！")
+        else:
+            print("Telegram 傳送失敗！")
+            print(result.json().get("description"))
 
-	    url = f"https://api.telegram.org/bot{token}/sendMessage?chat_id={chat_id}&text={message}"
+    except Exception as e:
+        print(f"股票 {stockid} 查詢失敗：{type(e).__name__}")
 
-	    requests.get(url)
+    # 暫停 3 秒
+    time.sleep(3)
 
-	    # 每次都停 3 秒
-
-	    time.sleep(3)
+print("全部股票查詢完成！")
